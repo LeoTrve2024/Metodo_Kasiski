@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasiski — Descifrador Vigenère</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="logo">
+      <span class="logo-icon">🔐</span>
+      <div>
+        <h1>Método de Kasiski</h1>
+        <p class="subtitle">Descifrado paso a paso del cifrado Vigenère</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="input-section card">
+      <h2>Texto cifrado</h2>
+      <p class="hint">Introduce el mensaje cifrado con Vigenère. Alfabeto español de 27 letras (A-Z con Ñ).</p>
+      <textarea id="ciphertext" rows="4" placeholder="Ejemplo: CHREEVOAHMAERBATAOIWFOTTHXM..."></textarea>
+      <div class="actions">
+        <button id="analyze-btn" class="btn-primary">Analizar con Kasiski</button>
+        <button id="example-btn" class="btn-secondary">Cargar ejemplo</button>
+        <button id="clear-btn" class="btn-ghost">Limpiar</button>
+      </div>
+    </section>
+
+    <div id="results" class="results hidden">
+      <!-- Paso 0: Normalización -->
+      <section class="step card" data-step="0">
+        <div class="step-header">
+          <span class="step-num">0</span>
+          <h3>Preparación del texto</h3>
+        </div>
+        <p>Se eliminan espacios, números y signos. Las tildes se quitan, pero la <strong>Ñ</strong> se conserva. Todo pasa a mayúsculas.</p>
+        <div class="code-block" id="normalized-text"></div>
+        <p class="stat">Longitud: <strong id="text-length"></strong> caracteres</p>
+      </section>
+
+      <!-- Paso 1: Repeticiones Kasiski -->
+      <section class="step card" data-step="1">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h3>Examen de Kasiski — Secuencias repetidas</h3>
+        </div>
+        <p>
+          Kasiski observó que cuando el mismo fragmento de texto plano se cifra con la misma
+          parte de la clave, produce la <em>misma secuencia</em> en el cifrado. La
+          <strong>distancia</strong> entre repeticiones es múltiplo de la longitud de la clave.
+        </p>
+        <div id="repetitions-table"></div>
+        <div class="info-box" id="repetitions-summary"></div>
+      </section>
+
+      <!-- Paso 2: Longitud de clave -->
+      <section class="step card" data-step="2">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h3>Determinar la longitud de la clave</h3>
+        </div>
+        <p>
+          Calculamos el <strong>MCD</strong> de las distancias y analizamos factores comunes.
+          También usamos el <strong>Índice de Coincidencia (IC)</strong>: un idioma natural
+          tiene IC ≈ 0.077 (español), mientras texto aleatorio ≈ 0.038.
+        </p>
+        <div class="two-col">
+          <div>
+            <h4>Factores de las distancias</h4>
+            <div id="factor-chart"></div>
+          </div>
+          <div>
+            <h4>Índice de Coincidencia por longitud</h4>
+            <div id="ic-chart"></div>
+          </div>
+        </div>
+        <div class="highlight-box" id="key-length-result"></div>
+      </section>
+
+      <!-- Paso 3: Análisis por columnas -->
+      <section class="step card" data-step="3">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <h3>División en columnas y análisis de frecuencias</h3>
+        </div>
+        <p>
+          Con la longitud <strong id="key-len-display"></strong>, dividimos el texto en
+          columnas. Cada columna es un cifrado <strong>César</strong> independiente.
+          Comparamos frecuencias con las del español para hallar el desplazamiento.
+        </p>
+        <div id="columns-analysis"></div>
+      </section>
+
+      <!-- Paso 4: Clave y descifrado -->
+      <section class="step card final-step" data-step="4">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <h3>Clave recuperada y mensaje descifrado</h3>
+        </div>
+        <div class="key-display">
+          <span class="key-label">CLAVE:</span>
+          <span class="key-value" id="recovered-key"></span>
+        </div>
+        <div class="plaintext-box" id="plaintext"></div>
+        <div class="decrypt-visual" id="decrypt-visual"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p>Criptoanálisis clásico · Método de Kasiski (1863) · Friedrich Kasiski</p>
+  </footer>
+
+  <script src="kasiski.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
